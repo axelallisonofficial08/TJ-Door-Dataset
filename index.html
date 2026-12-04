@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantau Armada Transjakarta — Nomor Ekor, Model Bus &amp; Pintu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header Bar -->
+    <header class="topbar">
+      <div class="topbar__inner">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">
+            <span class="brand__dot"></span>
+            <span class="brand__code">TJ</span>
+          </div>
+          <div>
+            <p class="brand__eyebrow">Sistem Catatan Armada Lokal + Referensi Wiki &amp; busdotid</p>
+            <h1 class="brand__title">Tracker Nomor Ekor &amp; Pintu Transjakarta</h1>
+          </div>
+        </div>
+
+        <div class="topbar__actions">
+          <span class="storage-pill" title="Data armada dan katalog referensi tersimpan otomatis di browser (localStorage)">
+            <span class="storage-pill__pulse" aria-hidden="true"></span>
+            Tersimpan Lokal
+          </span>
+          <button type="button" id="btn-export" class="btn btn--ghost btn--sm">
+            Ekspor JSON
+          </button>
+          <label class="btn btn--ghost btn--sm file-trigger" for="input-import">
+            Impor JSON
+            <input type="file" id="input-import" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- View Tabs -->
+    <nav class="subnav" aria-label="Navigasi tampilan">
+      <div class="subnav__inner">
+        <button type="button" class="subnav__tab is-active" data-view-tab="fleet">
+          Catatan Armada Saya
+          <span class="subnav__count" id="tab-fleet-count">0</span>
+        </button>
+        <button type="button" class="subnav__tab" data-view-tab="catalog">
+          Katalog Batch (Wiki &amp; busdotid)
+          <span class="subnav__count" id="tab-catalog-count">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- VIEW 1: FLEET TRACKER -->
+    <main id="view-fleet" class="workspace">
+      <!-- Left Column: Input / Edit Console -->
+      <aside class="console-panel" aria-label="Form pencatatan kendaraan">
+        <div class="panel-card panel-card--sticky">
+          <div class="panel-card__header">
+            <div>
+              <span class="section-tag" id="form-mode-tag">Tambah Unit</span>
+              <h2 class="panel-card__title" id="form-title">Catat Nomor Ekor Baru</h2>
+            </div>
+            <button type="button" id="btn-cancel-edit" class="btn btn--ghost btn--xs" hidden>
+              Batal Edit
+            </button>
+          </div>
+
+          <form id="vehicle-form" novalidate>
+            <input type="hidden" id="editing-id" value="" />
+
+            <!-- 1. Nomor Ekor / Kendaraan -->
+            <div class="field">
+              <label for="tail-number" class="field__label">
+                Nomor Ekor / Kendaraan <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="tail-number"
+                class="input input--mono"
+                placeholder="Contoh: TJ-0412, DMR-240130, SAF-044"
+                autocomplete="off"
+                required
+              />
+              <p class="field__hint">Ketik nomor ekor untuk cek kecocokan otomatis dengan katalog Wiki/busdotid.</p>
+
+              <!-- Live catalog match box -->
+              <div id="catalog-match-box" class="match-box" hidden>
+                <div class="match-box__text">
+                  <strong id="match-box-title">Cocok dengan katalog</strong>
+                  <span id="match-box-detail"></span>
+                </div>
+                <button type="button" id="btn-apply-match" class="btn btn--secondary btn--xs">
+                  Terapkan
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Model Bus & Operator -->
+            <div class="field-row-2">
+              <div class="field">
+                <label for="vehicle-model" class="field__label">
+                  Model Bus <span class="optional">(bisa diedit)</span>
+                </label>
+                <input
+                  type="text"
+                  id="vehicle-model"
+                  class="input input--sm"
+                  placeholder="Contoh: Volvo B11R / Zhongtong N12"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field">
+                <label for="vehicle-operator" class="field__label">
+                  Operator <span class="optional">(bisa diedit)</span>
+                </label>
+                <input
+                  type="text"
+                  id="vehicle-operator"
+                  class="input input--sm"
+                  placeholder="Contoh: Steady Safe, DAMRI"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <!-- 3. Konfigurasi Pintu (2 Pintu vs 3 Pintu) -->
+            <div class="field">
+              <span class="field__label">Konfigurasi Pintu <span class="required">*</span></span>
+              <div class="door-selector" role="radiogroup" aria-label="Pilih konfigurasi pintu">
+                <label class="door-option">
+                  <input type="radio" name="door-count" value="2" checked />
+                  <span class="door-option__box door-option__box--two">
+                    <span class="door-option__diagram" aria-hidden="true">
+                      <svg viewBox="0 0 88 28" class="bus-svg">
+                        <rect x="2" y="4" width="84" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="2" />
+                        <rect x="7" y="8" width="14" height="7" rx="1.5" fill="currentColor" opacity="0.22" />
+                        <rect x="24" y="8" width="11" height="14" rx="1.5" fill="currentColor" />
+                        <rect x="38" y="8" width="14" height="7" rx="1.5" fill="currentColor" opacity="0.22" />
+                        <rect x="55" y="8" width="11" height="14" rx="1.5" fill="currentColor" />
+                        <rect x="69" y="8" width="12" height="7" rx="1.5" fill="currentColor" opacity="0.22" />
+                      </svg>
+                    </span>
+                    <span class="door-option__meta">
+                      <strong>2 Pintu</strong>
+                      <small>Single / High-deck / LE</small>
+                    </span>
+                  </span>
+                </label>
+
+                <label class="door-option">
+                  <input type="radio" name="door-count" value="3" />
+                  <span class="door-option__box door-option__box--three">
+                    <span class="door-option__diagram" aria-hidden="true">
+                      <svg viewBox="0 0 88 28" class="bus-svg">
+                        <rect x="2" y="4" width="84" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="2" />
+                        <rect x="7" y="8" width="9" height="14" rx="1.5" fill="currentColor" />
+                        <rect x="19" y="8" width="16" height="7" rx="1.5" fill="currentColor" opacity="0.22" />
+                        <rect x="38" y="8" width="9" height="14" rx="1.5" fill="currentColor" />
+                        <rect x="50" y="8" width="17" height="7" rx="1.5" fill="currentColor" opacity="0.22" />
+                        <rect x="70" y="8" width="9" height="14" rx="1.5" fill="currentColor" />
+                      </svg>
+                    </span>
+                    <span class="door-option__meta">
+                      <strong>3 Pintu</strong>
+                      <small>Gandeng / E-Cityline 3 / 3-door</small>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 4. Multi-Assign Koridor -->
+            <div class="field">
+              <div class="field__label-row">
+                <label for="custom-corridor" class="field__label">
+                  Koridor Ditugaskan <span class="optional">(bisa multi-koridor)</span>
+                </label>
+                <span class="field__counter" id="selected-corridor-count">0 dipilih</span>
+              </div>
+
+              <div id="selected-corridors" class="selected-chips" aria-live="polite">
+                <span class="selected-chips__empty">Pilih satu atau lebih koridor (opsional jika belum diketahui)</span>
+              </div>
+
+              <p class="field__sublabel">Koridor Utama (klik untuk pilih/lepas):</p>
+              <div id="corridor-presets" class="preset-grid" role="group" aria-label="Pilihan cepat koridor 1 sampai 14">
+              </div>
+
+              <div class="custom-corridor-row">
+                <input
+                  type="text"
+                  id="custom-corridor"
+                  class="input input--sm input--mono"
+                  placeholder="Rute lain: 1A, 6B, 9C, M1..."
+                  autocomplete="off"
+                />
+                <button type="button" id="btn-add-corridor" class="btn btn--secondary btn--sm">
+                  + Tambah
+                </button>
+              </div>
+            </div>
+
+            <!-- Optional note -->
+            <div class="field">
+              <label for="vehicle-note" class="field__label">
+                Catatan Singkat <span class="optional">(opsional)</span>
+              </label>
+              <input
+                type="text"
+                id="vehicle-note"
+                class="input input--sm"
+                placeholder="Contoh: Livery biru putih, koreksi pintu lapangan"
+                autocomplete="off"
+              />
+            </div>
+
+            <div id="form-error" class="form-error" role="alert" hidden></div>
+
+            <button type="submit" id="btn-submit" class="btn btn--primary btn--full">
+              Simpan Nomor Ekor
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- Right Column: Live Stats, Filters & Fleet Registry -->
+      <section class="registry-panel" aria-label="Daftar armada tercatat">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-card__label">Total Armada</span>
+            <strong class="stat-card__value" id="stat-total">0</strong>
+          </div>
+          <div class="stat-card stat-card--two">
+            <span class="stat-card__label">Bus 2 Pintu</span>
+            <strong class="stat-card__value" id="stat-two-door">0</strong>
+          </div>
+          <div class="stat-card stat-card--three">
+            <span class="stat-card__label">Bus 3 Pintu</span>
+            <strong class="stat-card__value" id="stat-three-door">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">Koridor Aktif</span>
+            <strong class="stat-card__value" id="stat-corridors">0</strong>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="panel-card toolbar-card">
+          <div class="toolbar toolbar--4">
+            <div class="search-box">
+              <svg class="search-box__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8" />
+                <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <input
+                type="search"
+                id="search-input"
+                class="search-box__input"
+                placeholder="Cari nomor ekor, model bus, operator, atau koridor..."
+                aria-label="Cari armada"
+              />
+            </div>
+
+            <div class="filter-group" role="group" aria-label="Filter jumlah pintu">
+              <button type="button" class="filter-tab is-active" data-door-filter="all">Semua</button>
+              <button type="button" class="filter-tab" data-door-filter="2">2 Pintu</button>
+              <button type="button" class="filter-tab" data-door-filter="3">3 Pintu</button>
+            </div>
+
+            <select id="corridor-filter" class="select-input" aria-label="Filter berdasarkan koridor">
+              <option value="all">Semua Koridor</option>
+            </select>
+
+            <select id="operator-filter" class="select-input" aria-label="Filter berdasarkan operator">
+              <option value="all">Semua Operator</option>
+            </select>
+          </div>
+
+          <div class="toolbar-meta">
+            <span id="result-summary">Menampilkan 0 kendaraan</span>
+            <div class="toolbar-meta__actions">
+              <button type="button" id="btn-seed-sample" class="link-btn">Muat Data Awal (Wiki)</button>
+              <span class="divider-dot" aria-hidden="true">•</span>
+              <button type="button" id="btn-clear-all" class="link-btn link-btn--danger">Hapus Semua</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="fleet-list" class="fleet-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: EDITABLE REFERENCE CATALOG (WIKI & BUSDOTID) -->
+    <main id="view-catalog" class="workspace" hidden>
+      <!-- Left Column: Edit / Add Catalog Batch -->
+      <aside class="console-panel" aria-label="Form edit katalog batch">
+        <div class="panel-card panel-card--sticky">
+          <div class="panel-card__header">
+            <div>
+              <span class="section-tag" id="catalog-form-tag">Tambah Batch</span>
+              <h2 class="panel-card__title" id="catalog-form-title">Edit / Tambah Katalog Batch</h2>
+            </div>
+            <button type="button" id="btn-catalog-cancel" class="btn btn--ghost btn--xs" hidden>
+              Batal Edit
+            </button>
+          </div>
+
+          <form id="catalog-form" novalidate>
+            <input type="hidden" id="catalog-editing-id" value="" />
+
+            <div class="field-row-3">
+              <div class="field">
+                <label for="cat-prefix" class="field__label">
+                  Kode <span class="required">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="cat-prefix"
+                  class="input input--sm input--mono"
+                  placeholder="SAF / DMR"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="cat-start" class="field__label">
+                  No. Awal <span class="required">*</span>
+                </label>
+                <input
+                  type="number"
+                  id="cat-start"
+                  class="input input--sm input--mono"
+                  placeholder="1"
+                  min="0"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="cat-end" class="field__label">
+                  No. Akhir <span class="required">*</span>
+                </label>
+                <input
+                  type="number"
+                  id="cat-end"
+                  class="input input--sm input--mono"
+                  placeholder="119"
+                  min="0"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="cat-operator" class="field__label">
+                Operator <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="cat-operator"
+                class="input input--sm"
+                placeholder="Contoh: PT Steady Safe Tbk"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="cat-model" class="field__label">
+                Model Bus &amp; Karoseri <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="cat-model"
+                class="input input--sm"
+                placeholder="Contoh: Volvo B11R — Laksana Cityline 2"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <span class="field__label">Perkiraan Pintu Default <span class="required">*</span></span>
+              <div class="door-selector">
+                <label class="door-option">
+                  <input type="radio" name="cat-doors" value="2" checked />
+                  <span class="door-option__box door-option__box--two">
+                    <span class="door-option__meta">
+                      <strong>2 Pintu</strong>
+                      <small>Single / LE / Maxi</small>
+                    </span>
+                  </span>
+                </label>
+                <label class="door-option">
+                  <input type="radio" name="cat-doors" value="3" />
+                  <span class="door-option__box door-option__box--three">
+                    <span class="door-option__meta">
+                      <strong>3 Pintu</strong>
+                      <small>Gandeng / 3-door</small>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="cat-note" class="field__label">
+                Catatan / Sumber <span class="optional">(opsional)</span>
+              </label>
+              <input
+                type="text"
+                id="cat-note"
+                class="input input--sm"
+                placeholder="Contoh: Wiki Armada Transjakarta (koreksi lokal)"
+              />
+            </div>
+
+            <div id="catalog-form-error" class="form-error" role="alert" hidden></div>
+
+            <button type="submit" id="btn-catalog-submit" class="btn btn--primary btn--full">
+              Simpan Batch Katalog
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- Right Column: Catalog Batch List -->
+      <section class="registry-panel" aria-label="Daftar batch referensi">
+        <div class="panel-card toolbar-card">
+          <div class="catalog-banner">
+            <div>
+              <h2 class="catalog-banner__title">Katalog Referensi Batch (Wikipedia &amp; busdotid)</h2>
+              <p class="catalog-banner__desc">
+                Semua data batch di bawah ini <strong>bisa diedit atau dihapus langsung</strong> apabila data di Wikipedia/busdotid keliru atau ada perubahan armada di lapangan. Perubahan langsung dipakai untuk auto-deteksi saat Anda mencatat nomor ekor.
+              </p>
+            </div>
+            <button type="button" id="btn-reset-catalog" class="btn btn--secondary btn--sm">
+              Reset Katalog Bawaan
+            </button>
+          </div>
+
+          <div class="toolbar-meta">
+            <div class="search-box search-box--wide">
+              <svg class="search-box__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8" />
+                <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <input
+                type="search"
+                id="catalog-search-input"
+                class="search-box__input"
+                placeholder="Cari kode (TJ, MYS, DMR, SAF), model bus, atau operator..."
+                aria-label="Cari katalog batch"
+              />
+            </div>
+            <span id="catalog-summary">0 batch referensi</span>
+          </div>
+        </div>
+
+        <div id="catalog-list" class="fleet-list" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
