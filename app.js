@@ -3,9 +3,10 @@
   const CATALOG_STORAGE_KEY = "tj_fleet_catalog_v1";
   const FLEET_INIT_KEY = "tj_fleet_initialized_v2";
   const CATALOG_INIT_KEY = "tj_catalog_initialized_v1";
+  const CATALOG_SYNC_V3_KEY = "tj_catalog_sync_v3";
   const MAIN_CORRIDORS = Array.from({ length: 14 }, (_, idx) => String(idx + 1));
 
-  // Katalog batch referensi berdasarkan Wikipedia (Armada Transjakarta) & busdotid.com.
+  // Katalog batch referensi berdasarkan Wikipedia (Armada Transjakarta), Wikimedia Commons & busdotid.com.
   // Sepenuhnya bisa diedit/dihapus pengguna di tab "Katalog Batch".
   const DEFAULT_CATALOG = [
     {
@@ -16,7 +17,63 @@
       operator: "PT Transportasi Jakarta (Swakelola)",
       model: "Scania K320IA (Bus Gandeng)",
       doors: 3,
+      passengerType: "all",
       note: "Sumber Wiki: Bus gandeng BRT (2014–2015)",
+    },
+    {
+      id: "cat-tj-oh1526-1",
+      prefix: "TJ",
+      start: 247,
+      end: 262,
+      operator: "PT Transportasi Jakarta (Swakelola)",
+      model: "Mercedes-Benz OH 1526 (Laksana Cityline 2)",
+      doors: 2,
+      passengerType: "all",
+      note: "Sumber Wiki: Single bus 2016 (TJ-262 juga pernah terdokumentasi sebagai Bus Pink)",
+    },
+    {
+      id: "cat-tj-oh1526-pink",
+      prefix: "TJ",
+      start: 263,
+      end: 271,
+      operator: "PT Transportasi Jakarta (Swakelola)",
+      model: "Mercedes-Benz OH 1526 (Laksana Cityline 2)",
+      doors: 2,
+      passengerType: "women",
+      note: "Sumber Wiki/Wikimedia: Seri Bus Pink / Khusus Wanita (mis. TJ-270); unit bisa dirotasi",
+    },
+    {
+      id: "cat-tj-oh1526-2",
+      prefix: "TJ",
+      start: 272,
+      end: 272,
+      operator: "PT Transportasi Jakarta (Swakelola)",
+      model: "Mercedes-Benz OH 1526 (Laksana Cityline 2)",
+      doors: 2,
+      passengerType: "all",
+      note: "Sumber Wiki: Single bus 2016",
+    },
+    {
+      id: "cat-tj-oh1526-3",
+      prefix: "TJ",
+      start: 273,
+      end: 297,
+      operator: "PT Transportasi Jakarta (Swakelola)",
+      model: "Mercedes-Benz OH 1526 (Tri Sakti Transliner)",
+      doors: 2,
+      passengerType: "all",
+      note: "Sumber Wiki: Single bus 2016",
+    },
+    {
+      id: "cat-tj-oh1526-4",
+      prefix: "TJ",
+      start: 298,
+      end: 321,
+      operator: "PT Transportasi Jakarta (Swakelola)",
+      model: "Mercedes-Benz OH 1526 (Tentrem Velocity)",
+      doors: 2,
+      passengerType: "all",
+      note: "Sumber Wiki: Single bus 2016",
     },
     {
       id: "cat-tj-oh1626-1",
@@ -24,9 +81,21 @@
       start: 322,
       end: 334,
       operator: "PT Transportasi Jakarta (Swakelola)",
-      model: "Mercedes-Benz OH 1626",
+      model: "Mercedes-Benz OH 1526 / OH 1626 (Rahayu Santosa Cityliner)",
       doors: 2,
-      note: "Sumber Wiki: Single bus BRT generasi awal",
+      passengerType: "all",
+      note: "Sumber Wiki: Single bus BRT",
+    },
+    {
+      id: "cat-tj-oh1526-5",
+      prefix: "TJ",
+      start: 335,
+      end: 346,
+      operator: "PT Transportasi Jakarta (Swakelola)",
+      model: "Mercedes-Benz OH 1526 (Laksana Cityline 2)",
+      doors: 2,
+      passengerType: "all",
+      note: "Sumber Wiki: Single bus 2016",
     },
     {
       id: "cat-tj-oh1626-2",
@@ -34,9 +103,21 @@
       start: 388,
       end: 408,
       operator: "PT Transportasi Jakarta (Swakelola)",
-      model: "Mercedes-Benz OH 1626",
+      model: "Mercedes-Benz OH 1626 (Laksana Cityline 2)",
       doors: 2,
-      note: "Sumber Wiki: Single bus BRT",
+      passengerType: "all",
+      note: "Sumber Wiki: Single bus BRT / Metrotrans (2017)",
+    },
+    {
+      id: "cat-tj-hino-rk1",
+      prefix: "TJ",
+      start: 409,
+      end: 468,
+      operator: "PT Transportasi Jakarta (Swakelola)",
+      model: "Hino RK1 JSNL (New Armada Citouro BBG)",
+      doors: 2,
+      passengerType: "all",
+      note: "Sumber Wiki: Single bus BBG 11m",
     },
     {
       id: "cat-tj-o500u-1",
@@ -46,7 +127,19 @@
       operator: "PT Transportasi Jakarta (Swakelola)",
       model: "Mercedes-Benz O500U 1726 (Nusantara Gemilang)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Low Entry",
+    },
+    {
+      id: "cat-tj-of917",
+      prefix: "TJ",
+      start: 532,
+      end: 631,
+      operator: "PT Transportasi Jakarta (Swakelola)",
+      model: "Mercedes-Benz OF 917 RF (Bus Sedang)",
+      doors: 2,
+      passengerType: "all",
+      note: "Sumber Wiki: Bus sedang / Minitrans",
     },
     {
       id: "cat-tj-k250ub",
@@ -56,6 +149,7 @@
       operator: "PT Transportasi Jakarta (Swakelola)",
       model: "Scania K250UB",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Low Entry 12m (2016)",
     },
     {
@@ -66,6 +160,7 @@
       operator: "PT Transportasi Jakarta (Swakelola)",
       model: "Mercedes-Benz O500U 1726 (Nusantara Gemilang)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Low Entry",
     },
     {
@@ -76,6 +171,7 @@
       operator: "PT Transportasi Jakarta (Swakelola)",
       model: "Mercedes-Benz OH 1626",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Single bus BRT",
     },
     {
@@ -86,6 +182,7 @@
       operator: "PT Mayasari Bakti",
       model: "Scania K310IB (Maxi)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Bus Maxi single (2017–2018)",
     },
     {
@@ -96,6 +193,7 @@
       operator: "PT Mayasari Bakti",
       model: "Mercedes-Benz OH 1626 (Laksana Cityline / Tri Sakti)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Pengadaan 2018",
     },
     {
@@ -106,6 +204,7 @@
       operator: "PT Mayasari Bakti",
       model: "Mercedes-Benz OH 1626 (Laksana Cityline)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Pengadaan 2019",
     },
     {
@@ -116,6 +215,7 @@
       operator: "PT Mayasari Bakti",
       model: "Mercedes-Benz OH 1626L AT (Laksana Cityline 3)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Pengadaan 2021",
     },
     {
@@ -126,6 +226,7 @@
       operator: "PT Mayasari Bakti",
       model: "BYD / VKTR Carstenz LF-12 (Listrik)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Bus listrik Low Entry (2022)",
     },
     {
@@ -136,6 +237,7 @@
       operator: "PT Mayasari Bakti",
       model: "BYD / VKTR Carstenz LF-12 (Listrik)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Bus listrik Low Entry (2023)",
     },
     {
@@ -146,6 +248,7 @@
       operator: "Perum DAMRI",
       model: "Zhongtong LCK6180GC (Bus Gandeng CNG)",
       doors: 3,
+      passengerType: "all",
       note: "Sumber Wiki: Bus gandeng gas CNG (3 pintu)",
     },
     {
@@ -156,6 +259,7 @@
       operator: "Perum DAMRI",
       model: "Zhongtong N12 / LCK6126EVGRA1 (Listrik)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Bus listrik CBU 2024",
     },
     {
@@ -166,6 +270,7 @@
       operator: "Perum DAMRI",
       model: "Zhongtong N12 / LCK6126EVGRA1 (Listrik)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Bus listrik 2025",
     },
     {
@@ -176,6 +281,7 @@
       operator: "Perum DAMRI",
       model: "VKTR Tidar HF-12 / BYD (Laksana Cityline 3)",
       doors: 3,
+      passengerType: "all",
       note: "Sumber Wiki: Bus listrik High-Deck 2025 (periksa 2/3 pintu di lapangan)",
     },
     {
@@ -186,6 +292,7 @@
       operator: "PT Steady Safe Tbk",
       model: "Volvo B11R (Laksana Cityline 2)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Bus Maxi High-Floor 6x2",
     },
     {
@@ -196,6 +303,7 @@
       operator: "PT Bianglala Metropolitan",
       model: "Mercedes-Benz OH 1626",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Single bus",
     },
     {
@@ -206,6 +314,7 @@
       operator: "PT Bianglala Metropolitan",
       model: "Mercedes-Benz OH 1626",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Pengadaan 2022",
     },
     {
@@ -216,6 +325,7 @@
       operator: "PT Sinar Jaya Megah Langgeng",
       model: "VKTR Tidar HF-12 / BYD (Laksana Cityline 3)",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Bus listrik High-Deck 2024 (periksa 2/3 pintu di lapangan)",
     },
     {
@@ -226,6 +336,7 @@
       operator: "PT Pahala Kencana Transport",
       model: "Mercedes-Benz OH 1626",
       doors: 2,
+      passengerType: "all",
       note: "Sumber Wiki: Single bus",
     },
   ];
@@ -233,14 +344,48 @@
   // Unit awal representatif dari katalog Wiki/busdotid agar user bisa langsung lihat & edit.
   const DEFAULT_FLEET = [
     {
+      id: "seed-tj-270",
+      tailNumber: "TJ-270",
+      model: "Mercedes-Benz OH 1526 (Laksana Cityline 2)",
+      operator: "PT Transportasi Jakarta (Swakelola)",
+      doors: 2,
+      passengerType: "women",
+      corridors: [],
+      note: "Sumber Wiki/Wikimedia: Unit Bus Pink (Khusus Wanita)",
+      updatedAt: "2026-12-16T08:00:00.000Z",
+    },
+    {
       id: "seed-tj-205",
       tailNumber: "TJ-205",
       model: "Scania K320IA (Bus Gandeng)",
       operator: "PT Transportasi Jakarta (Swakelola)",
       doors: 3,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki (silakan edit koridor/pintu sesuai lapangan)",
       updatedAt: "2026-12-04T08:00:00.000Z",
+    },
+    {
+      id: "seed-tj-420",
+      tailNumber: "TJ-420",
+      model: "Hino RK1 JSNL (New Armada Citouro BBG)",
+      operator: "PT Transportasi Jakarta (Swakelola)",
+      doors: 2,
+      passengerType: "all",
+      corridors: [],
+      note: "Data awal Wiki (Single bus BBG 11m)",
+      updatedAt: "2026-12-16T08:02:00.000Z",
+    },
+    {
+      id: "seed-tj-540",
+      tailNumber: "TJ-540",
+      model: "Mercedes-Benz OF 917 RF (Bus Sedang)",
+      operator: "PT Transportasi Jakarta (Swakelola)",
+      doors: 2,
+      passengerType: "all",
+      corridors: [],
+      note: "Data awal Wiki (Bus sedang)",
+      updatedAt: "2026-12-16T08:04:00.000Z",
     },
     {
       id: "seed-tj-632",
@@ -248,6 +393,7 @@
       model: "Scania K250UB",
       operator: "PT Transportasi Jakarta (Swakelola)",
       doors: 2,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki (Low Entry 12m)",
       updatedAt: "2026-12-04T08:05:00.000Z",
@@ -258,6 +404,7 @@
       model: "Scania K310IB (Maxi)",
       operator: "PT Mayasari Bakti",
       doors: 2,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki (silakan assign koridor)",
       updatedAt: "2026-12-04T08:10:00.000Z",
@@ -268,6 +415,7 @@
       model: "Mercedes-Benz OH 1626L AT (Laksana Cityline 3)",
       operator: "PT Mayasari Bakti",
       doors: 2,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki",
       updatedAt: "2026-12-04T08:15:00.000Z",
@@ -278,6 +426,7 @@
       model: "BYD / VKTR Carstenz LF-12 (Listrik)",
       operator: "PT Mayasari Bakti",
       doors: 2,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki (Bus listrik Low Entry)",
       updatedAt: "2026-12-04T08:20:00.000Z",
@@ -288,6 +437,7 @@
       model: "Zhongtong LCK6180GC (Bus Gandeng CNG)",
       operator: "Perum DAMRI",
       doors: 3,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki (Bus gandeng 3 pintu)",
       updatedAt: "2026-12-04T08:25:00.000Z",
@@ -298,6 +448,7 @@
       model: "Zhongtong N12 / LCK6126EVGRA1 (Listrik)",
       operator: "Perum DAMRI",
       doors: 2,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki (Bus listrik 2024)",
       updatedAt: "2026-12-04T08:30:00.000Z",
@@ -308,6 +459,7 @@
       model: "VKTR Tidar HF-12 / BYD (Laksana Cityline 3)",
       operator: "Perum DAMRI",
       doors: 3,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki (periksa 2/3 pintu di lapangan)",
       updatedAt: "2026-12-04T08:35:00.000Z",
@@ -318,6 +470,7 @@
       model: "Volvo B11R (Laksana Cityline 2)",
       operator: "PT Steady Safe Tbk",
       doors: 2,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki",
       updatedAt: "2026-12-04T08:40:00.000Z",
@@ -328,6 +481,7 @@
       model: "Mercedes-Benz OH 1626",
       operator: "PT Bianglala Metropolitan",
       doors: 2,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki",
       updatedAt: "2026-12-04T08:45:00.000Z",
@@ -338,6 +492,7 @@
       model: "VKTR Tidar HF-12 / BYD (Laksana Cityline 3)",
       operator: "PT Sinar Jaya Megah Langgeng",
       doors: 2,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki",
       updatedAt: "2026-12-04T08:50:00.000Z",
@@ -348,6 +503,7 @@
       model: "Mercedes-Benz OH 1626",
       operator: "PT Pahala Kencana Transport",
       doors: 2,
+      passengerType: "all",
       corridors: [],
       note: "Data awal Wiki",
       updatedAt: "2026-12-04T08:55:00.000Z",
@@ -551,11 +707,24 @@
       const raw = localStorage.getItem(CATALOG_STORAGE_KEY);
       if (!initialized && !raw) {
         catalog = DEFAULT_CATALOG.map((b) => ({ ...b }));
+        localStorage.setItem(CATALOG_SYNC_V3_KEY, "1");
         saveCatalog();
         return;
       }
       const parsed = JSON.parse(raw || "[]");
       catalog = Array.isArray(parsed) ? parsed.map(sanitizeCatalogBatch).filter(Boolean) : [];
+
+      // Sinkronisasi satu kali untuk menambah batch Wiki baru tanpa menimpa editan pengguna
+      if (!localStorage.getItem(CATALOG_SYNC_V3_KEY)) {
+        const existingIds = new Set(catalog.map((b) => b.id));
+        DEFAULT_CATALOG.forEach((b) => {
+          if (!existingIds.has(b.id)) {
+            catalog.push({ ...b });
+          }
+        });
+        localStorage.setItem(CATALOG_SYNC_V3_KEY, "1");
+        saveCatalog();
+      }
     } catch {
       catalog = DEFAULT_CATALOG.map((b) => ({ ...b }));
     }
