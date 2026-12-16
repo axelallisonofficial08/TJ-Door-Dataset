@@ -23,6 +23,10 @@
   --door-three-bg: #ccfbf1;
   --door-three-border: #14b8a6;
 
+  --women-fg: #be185d;
+  --women-bg: #fce7f3;
+  --women-border: #ec4899;
+
   --danger-fg: #b91c1c;
   --danger-bg: #fee2e2;
 
@@ -396,8 +400,9 @@ body {
   font-size: 0.78rem;
 }
 
-/* Door Count Selector */
-.door-selector {
+/* Door Count Selector & Passenger Type Selector */
+.door-selector,
+.passenger-selector {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
@@ -472,6 +477,18 @@ body {
 
 .door-option input:checked + .door-option__box--three .door-option__diagram {
   color: var(--door-three-fg);
+}
+
+.door-option input:checked + .door-option__box--general {
+  background: var(--tj-blue-soft);
+  border-color: var(--tj-blue);
+  color: var(--tj-navy);
+}
+
+.door-option input:checked + .door-option__box--women {
+  background: var(--women-bg);
+  border-color: var(--women-border);
+  color: var(--women-fg);
 }
 
 .door-option input:focus-visible + .door-option__box {
@@ -690,6 +707,10 @@ body {
   gap: 12px;
 }
 
+.stats-grid--5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
 .stat-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -704,6 +725,10 @@ body {
 
 .stat-card--three {
   border-left: 4px solid var(--door-three-border);
+}
+
+.stat-card--women {
+  border-left: 4px solid var(--women-border);
 }
 
 .stat-card__label {
@@ -727,15 +752,27 @@ body {
   padding: 14px 16px;
 }
 
+.toolbar-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 160px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 10px;
   align-items: center;
 }
 
 .toolbar--4 {
   grid-template-columns: minmax(0, 1fr) auto 145px 155px;
+}
+
+.toolbar-selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
 .search-box {
@@ -793,6 +830,11 @@ body {
   background: #ffffff;
   color: var(--tj-navy);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.filter-tab--women.is-active {
+  background: var(--women-bg);
+  color: var(--women-fg);
 }
 
 .select-input {
@@ -957,6 +999,35 @@ body {
   font-weight: 700;
 }
 
+.passenger-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.passenger-tag__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.passenger-tag--general {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.passenger-tag--women {
+  background: var(--women-bg);
+  color: var(--women-fg);
+  border: 1px solid #f9a8d4;
+}
+
 .vehicle-note {
   margin-top: 6px;
   font-size: 0.81rem;
@@ -1099,8 +1170,13 @@ body {
     position: static;
   }
 
+  .stats-grid--5 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .toolbar,
   .toolbar--4 {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1109,12 +1185,14 @@ body {
     padding: 16px;
   }
 
-  .stats-grid {
+  .stats-grid,
+  .stats-grid--5 {
     grid-template-columns: repeat(2, 1fr);
   }
 
   .toolbar,
   .toolbar--4,
+  .toolbar-selects,
   .field-row-2,
   .field-row-3 {
     grid-template-columns: 1fr;

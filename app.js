@@ -360,6 +360,7 @@
   let selectedCorridors = [];
   let activeView = "fleet";
   let activeDoorFilter = "all";
+  let activePassengerFilter = "all";
   let activeCorridorFilter = "all";
   let activeOperatorFilter = "all";
   let searchQuery = "";
@@ -400,9 +401,11 @@
   const statTotalEl = document.getElementById("stat-total");
   const statTwoDoorEl = document.getElementById("stat-two-door");
   const statThreeDoorEl = document.getElementById("stat-three-door");
+  const statWomenOnlyEl = document.getElementById("stat-women-only");
   const statCorridorsEl = document.getElementById("stat-corridors");
   const searchInput = document.getElementById("search-input");
   const doorFilterBtns = Array.from(document.querySelectorAll("[data-door-filter]"));
+  const passengerFilterBtns = Array.from(document.querySelectorAll("[data-passenger-filter]"));
   const corridorFilterSelect = document.getElementById("corridor-filter");
   const operatorFilterSelect = document.getElementById("operator-filter");
   const resultSummaryEl = document.getElementById("result-summary");
@@ -471,11 +474,26 @@
     return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   }
 
+  function normalizePassengerType(raw) {
+    return raw === "women" ? "women" : "all";
+  }
+
+  function getCheckedRadioValue(container, name, fallback) {
+    const radio = container.querySelector(`input[name="${name}"]:checked`);
+    return radio ? radio.value : fallback;
+  }
+
+  function setCheckedRadioValue(container, name, value) {
+    const radio = container.querySelector(`input[name="${name}"][value="${value}"]`);
+    if (radio) radio.checked = true;
+  }
+
   function sanitizeVehicle(item) {
     if (!item || typeof item !== "object") return null;
     const tailNumber = normalizeTailNumber(item.tailNumber);
     if (!tailNumber) return null;
     const doors = Number(item.doors) === 3 ? 3 : 2;
+    const passengerType = normalizePassengerType(item.passengerType);
     const corridors = Array.from(
       new Set(
         (Array.isArray(item.corridors) ? item.corridors : [])
@@ -490,6 +508,7 @@
       model: String(item.model || "").trim(),
       operator: String(item.operator || "").trim(),
       doors,
+      passengerType,
       corridors,
       note: String(item.note || "").trim(),
       updatedAt: item.updatedAt || new Date().toISOString(),
@@ -507,6 +526,7 @@
     const operator = String(item.operator || "").trim();
     const model = String(item.model || "").trim();
     const doors = Number(item.doors) === 3 ? 3 : 2;
+    const passengerType = normalizePassengerType(item.passengerType);
 
     if (!prefix || !Number.isFinite(start) || !Number.isFinite(end) || !operator || !model) {
       return null;
@@ -520,6 +540,7 @@
       operator,
       model,
       doors,
+      passengerType,
       note: String(item.note || "").trim(),
     };
   }
@@ -643,6 +664,22 @@
     return badge;
   }
 
+  function buildPassengerTag(passengerType) {
+    const isWomen = passengerType === "women";
+    const tag = document.createElement("span");
+    tag.className = `passenger-tag passenger-tag--${isWomen ? "women" : "general"}`;
+
+    const dot = document.createElement("span");
+    dot.className = "passenger-tag__dot";
+    dot.setAttribute("aria-hidden", "true");
+    tag.appendChild(dot);
+
+    tag.appendChild(
+      document.createTextNode(isWomen ? "Khusus Wanita (TJ Pink)" : "Bisa Semua")
+    );
+    return tag;
+  }
+
   // Pencocokan nomor ekor terhadap Katalog Batch (misal SAF-044, DMR-240130, TJ 205)
   function findCatalogMatch(rawTail) {
     const cleaned = String(rawTail || "").trim().toUpperCase();
@@ -668,15 +705,16 @@
       return;
     }
 
+    const passengerLabel = batch.passengerType === "women" ? "Khusus Wanita" : "Bisa Semua";
     matchBoxTitle.textContent = `Cocok: ${batch.model} (${batch.doors} Pintu)`;
-    matchBoxDetail.textContent = `${batch.operator} • Batch ${batch.prefix} ${batch.start}–${batch.end}`;
+    matchBoxDetail.textContent = `${batch.operator} • ${passengerLabel} • Batch ${batch.prefix} ${batch.start}–${batch.end}`;
     catalogMatchBox.hidden = false;
 
     if (autoFillEmpty && !editingIdInput.value) {
       if (!modelInput.value.trim()) modelInput.value = batch.model;
       if (!operatorInput.value.trim()) operatorInput.value = batch.operator;
-      const radio = form.querySelector(`input[name="door-count"][value="${batch.doors}"]`);
-      if (radio) radio.checked = true;
+      setCheckedRadioValue(form, "door-count", String(batch.doors));
+      setCheckedRadioValue(form, "passenger-type", normalizePassengerType(batch.passengerType));
     }
   }
 
@@ -684,11 +722,13 @@
     if (!currentMatchedBatch) return;
     modelInput.value = currentMatchedBatch.model;
     operatorInput.value = currentMatchedBatch.operator;
-    const radio = form.querySelector(
-      `input[name="door-count"][value="${currentMatchedBatch.doors}"]`
+    setCheckedRadioValue(form, "door-count", String(currentMatchedBatch.doors));
+    setCheckedRadioValue(
+      form,
+      "passenger-type",
+      normalizePassengerType(currentMatchedBatch.passengerType)
     );
-    if (radio) radio.checked = true;
-    showToast("Detail model, operator & pintu diterapkan dari katalog.");
+    showToast("Detail model, operator, pintu & tipe penumpang diterapkan.");
   }
 
   // View Switching
@@ -775,8 +815,8 @@
   function resetFleetForm() {
     editingIdInput.value = "";
     form.reset();
-    const twoRadio = form.querySelector('input[name="door-count"][value="2"]');
-    if (twoRadio) twoRadio.checked = true;
+    setCheckedRadioValue(form, "door-count", "2");
+    setCheckedRadioValue(form, "passenger-type", "all");
     selectedCorridors = [];
     customCorridorInput.value = "";
     formModeTag.textContent = "Tambah Unit";
@@ -798,8 +838,8 @@
     tailNumberInput.value = target.tailNumber;
     modelInput.value = target.model || "";
     operatorInput.value = target.operator || "";
-    const doorRadio = form.querySelector(`input[name="door-count"][value="${target.doors}"]`);
-    if (doorRadio) doorRadio.checked = true;
+    setCheckedRadioValue(form, "door-count", String(target.doors));
+    setCheckedRadioValue(form, "passenger-type", normalizePassengerType(target.passengerType));
     selectedCorridors = [...target.corridors].sort(compareCorridors);
     noteInput.value = target.note || "";
 
@@ -839,8 +879,10 @@
     const tailNumber = normalizeTailNumber(tailNumberInput.value);
     const model = modelInput.value.trim();
     const operator = operatorInput.value.trim();
-    const doorRadio = form.querySelector('input[name="door-count"]:checked');
-    const doors = doorRadio && doorRadio.value === "3" ? 3 : 2;
+    const doors = getCheckedRadioValue(form, "door-count", "2") === "3" ? 3 : 2;
+    const passengerType = normalizePassengerType(
+      getCheckedRadioValue(form, "passenger-type", "all")
+    );
     const note = noteInput.value.trim();
     const editingId = editingIdInput.value;
 
@@ -872,6 +914,7 @@
               model,
               operator,
               doors,
+              passengerType,
               corridors: [...selectedCorridors].sort(compareCorridors),
               note,
               updatedAt: nowIso,
@@ -891,6 +934,7 @@
       model,
       operator,
       doors,
+      passengerType,
       corridors: [...selectedCorridors].sort(compareCorridors),
       note,
       updatedAt: nowIso,
@@ -930,6 +974,7 @@
     const total = vehicles.length;
     const twoDoor = vehicles.filter((v) => v.doors === 2).length;
     const threeDoor = vehicles.filter((v) => v.doors === 3).length;
+    const womenOnly = vehicles.filter((v) => v.passengerType === "women").length;
 
     const allCorridors = Array.from(
       new Set(vehicles.flatMap((v) => v.corridors))
@@ -948,6 +993,7 @@
     statTotalEl.textContent = String(total);
     statTwoDoorEl.textContent = String(twoDoor);
     statThreeDoorEl.textContent = String(threeDoor);
+    statWomenOnlyEl.textContent = String(womenOnly);
     statCorridorsEl.textContent = String(allCorridors.length);
     tabFleetCountEl.textContent = String(total);
 
@@ -972,6 +1018,12 @@
       if (activeDoorFilter !== "all" && String(v.doors) !== activeDoorFilter) {
         return false;
       }
+      if (activePassengerFilter === "women" && v.passengerType !== "women") {
+        return false;
+      }
+      if (activePassengerFilter === "general" && v.passengerType === "women") {
+        return false;
+      }
       if (activeCorridorFilter === "unassigned" && v.corridors.length > 0) {
         return false;
       }
@@ -990,6 +1042,9 @@
         const matchesModel = (v.model || "").toUpperCase().includes(query);
         const matchesOperator = (v.operator || "").toUpperCase().includes(query);
         const matchesNote = (v.note || "").toUpperCase().includes(query);
+        const passengerText =
+          v.passengerType === "women" ? "KHUSUS WANITA TJ PINK PEREMPUAN" : "BISA SEMUA NORMAL UMUM";
+        const matchesPassenger = passengerText.includes(query);
         const matchesCorridor = v.corridors.some(
           (c) => c.includes(query) || `KORIDOR ${c}`.includes(query)
         );
@@ -998,6 +1053,7 @@
           matchesModel ||
           matchesOperator ||
           matchesNote ||
+          matchesPassenger ||
           matchesCorridor
         );
       }
@@ -1077,6 +1133,8 @@
         topRow.appendChild(opTag);
       }
 
+      topRow.appendChild(buildPassengerTag(v.passengerType));
+
       info.appendChild(topRow);
 
       const corridorList = document.createElement("div");
@@ -1141,8 +1199,8 @@
   function resetCatalogForm() {
     catalogEditingIdInput.value = "";
     catalogForm.reset();
-    const twoRadio = catalogForm.querySelector('input[name="cat-doors"][value="2"]');
-    if (twoRadio) twoRadio.checked = true;
+    setCheckedRadioValue(catalogForm, "cat-doors", "2");
+    setCheckedRadioValue(catalogForm, "cat-passenger-type", "all");
     catalogFormTag.textContent = "Tambah Batch";
     catalogFormTag.classList.remove("is-editing");
     catalogFormTitle.textContent = "Edit / Tambah Katalog Batch";
@@ -1161,10 +1219,12 @@
     catOperatorInput.value = target.operator;
     catModelInput.value = target.model;
     catNoteInput.value = target.note || "";
-    const doorRadio = catalogForm.querySelector(
-      `input[name="cat-doors"][value="${target.doors}"]`
+    setCheckedRadioValue(catalogForm, "cat-doors", String(target.doors));
+    setCheckedRadioValue(
+      catalogForm,
+      "cat-passenger-type",
+      normalizePassengerType(target.passengerType)
     );
-    if (doorRadio) doorRadio.checked = true;
 
     catalogFormTag.textContent = "Mode Edit Batch";
     catalogFormTag.classList.add("is-editing");
@@ -1193,8 +1253,8 @@
     tailNumberInput.value = `${batch.prefix}-`;
     modelInput.value = batch.model;
     operatorInput.value = batch.operator;
-    const radio = form.querySelector(`input[name="door-count"][value="${batch.doors}"]`);
-    if (radio) radio.checked = true;
+    setCheckedRadioValue(form, "door-count", String(batch.doors));
+    setCheckedRadioValue(form, "passenger-type", normalizePassengerType(batch.passengerType));
     switchView("fleet");
     tailNumberInput.focus();
     tailNumberInput.setSelectionRange(tailNumberInput.value.length, tailNumberInput.value.length);
@@ -1214,8 +1274,10 @@
     const operator = catOperatorInput.value.trim();
     const model = catModelInput.value.trim();
     const note = catNoteInput.value.trim();
-    const doorRadio = catalogForm.querySelector('input[name="cat-doors"]:checked');
-    const doors = doorRadio && doorRadio.value === "3" ? 3 : 2;
+    const doors = getCheckedRadioValue(catalogForm, "cat-doors", "2") === "3" ? 3 : 2;
+    const passengerType = normalizePassengerType(
+      getCheckedRadioValue(catalogForm, "cat-passenger-type", "all")
+    );
     const editingId = catalogEditingIdInput.value;
 
     if (!prefix || !Number.isFinite(start) || !Number.isFinite(end)) {
@@ -1235,6 +1297,7 @@
       operator,
       model,
       doors,
+      passengerType,
       note,
     };
 
@@ -1310,6 +1373,8 @@
       opTag.className = "operator-tag";
       opTag.textContent = b.operator;
       topRow.appendChild(opTag);
+
+      topRow.appendChild(buildPassengerTag(b.passengerType));
 
       info.appendChild(topRow);
 
@@ -1495,6 +1560,14 @@
     btn.addEventListener("click", () => {
       activeDoorFilter = btn.dataset.doorFilter || "all";
       doorFilterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderFleetList();
+    });
+  });
+
+  passengerFilterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activePassengerFilter = btn.dataset.passengerFilter || "all";
+      passengerFilterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
       renderFleetList();
     });
   });

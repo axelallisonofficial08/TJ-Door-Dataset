@@ -177,6 +177,32 @@
               </div>
             </div>
 
+            <!-- 3b. Tipe Bus (Khusus Wanita vs Bisa Semua) -->
+            <div class="field">
+              <span class="field__label">Tipe Penumpang <span class="required">*</span></span>
+              <div class="passenger-selector" role="radiogroup" aria-label="Pilih tipe penumpang bus">
+                <label class="door-option">
+                  <input type="radio" name="passenger-type" value="all" checked />
+                  <span class="door-option__box door-option__box--general">
+                    <span class="door-option__meta">
+                      <strong>Bisa Semua</strong>
+                      <small>Bus normal / umum</small>
+                    </span>
+                  </span>
+                </label>
+
+                <label class="door-option">
+                  <input type="radio" name="passenger-type" value="women" />
+                  <span class="door-option__box door-option__box--women">
+                    <span class="door-option__meta">
+                      <strong>Khusus Wanita</strong>
+                      <small>TJ Pink / khusus perempuan</small>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
             <!-- 4. Multi-Assign Koridor -->
             <div class="field">
               <div class="field__label-row">
@@ -233,7 +259,7 @@
 
       <!-- Right Column: Live Stats, Filters & Fleet Registry -->
       <section class="registry-panel" aria-label="Daftar armada tercatat">
-        <div class="stats-grid">
+        <div class="stats-grid stats-grid--5">
           <div class="stat-card">
             <span class="stat-card__label">Total Armada</span>
             <strong class="stat-card__value" id="stat-total">0</strong>
@@ -246,6 +272,10 @@
             <span class="stat-card__label">Bus 3 Pintu</span>
             <strong class="stat-card__value" id="stat-three-door">0</strong>
           </div>
+          <div class="stat-card stat-card--women">
+            <span class="stat-card__label">Khusus Wanita</span>
+            <strong class="stat-card__value" id="stat-women-only">0</strong>
+          </div>
           <div class="stat-card">
             <span class="stat-card__label">Koridor Aktif</span>
             <strong class="stat-card__value" id="stat-corridors">0</strong>
@@ -254,34 +284,44 @@
 
         <!-- Filter & Search Bar -->
         <div class="panel-card toolbar-card">
-          <div class="toolbar toolbar--4">
-            <div class="search-box">
-              <svg class="search-box__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8" />
-                <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              </svg>
-              <input
-                type="search"
-                id="search-input"
-                class="search-box__input"
-                placeholder="Cari nomor ekor, model bus, operator, atau koridor..."
-                aria-label="Cari armada"
-              />
+          <div class="toolbar-stack">
+            <div class="toolbar">
+              <div class="search-box">
+                <svg class="search-box__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <input
+                  type="search"
+                  id="search-input"
+                  class="search-box__input"
+                  placeholder="Cari nomor ekor, model bus, operator, atau koridor..."
+                  aria-label="Cari armada"
+                />
+              </div>
+
+              <div class="filter-group" role="group" aria-label="Filter jumlah pintu">
+                <button type="button" class="filter-tab is-active" data-door-filter="all">Semua</button>
+                <button type="button" class="filter-tab" data-door-filter="2">2 Pintu</button>
+                <button type="button" class="filter-tab" data-door-filter="3">3 Pintu</button>
+              </div>
+
+              <div class="filter-group" role="group" aria-label="Filter tipe penumpang">
+                <button type="button" class="filter-tab is-active" data-passenger-filter="all">Semua Tipe</button>
+                <button type="button" class="filter-tab" data-passenger-filter="general">Bisa Semua</button>
+                <button type="button" class="filter-tab filter-tab--women" data-passenger-filter="women">Khusus Wanita</button>
+              </div>
             </div>
 
-            <div class="filter-group" role="group" aria-label="Filter jumlah pintu">
-              <button type="button" class="filter-tab is-active" data-door-filter="all">Semua</button>
-              <button type="button" class="filter-tab" data-door-filter="2">2 Pintu</button>
-              <button type="button" class="filter-tab" data-door-filter="3">3 Pintu</button>
+            <div class="toolbar-selects">
+              <select id="corridor-filter" class="select-input" aria-label="Filter berdasarkan koridor">
+                <option value="all">Semua Koridor</option>
+              </select>
+
+              <select id="operator-filter" class="select-input" aria-label="Filter berdasarkan operator">
+                <option value="all">Semua Operator</option>
+              </select>
             </div>
-
-            <select id="corridor-filter" class="select-input" aria-label="Filter berdasarkan koridor">
-              <option value="all">Semua Koridor</option>
-            </select>
-
-            <select id="operator-filter" class="select-input" aria-label="Filter berdasarkan operator">
-              <option value="all">Semua Operator</option>
-            </select>
           </div>
 
           <div class="toolbar-meta">
@@ -401,6 +441,30 @@
                     <span class="door-option__meta">
                       <strong>3 Pintu</strong>
                       <small>Gandeng / 3-door</small>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field__label">Tipe Penumpang Default <span class="required">*</span></span>
+              <div class="passenger-selector">
+                <label class="door-option">
+                  <input type="radio" name="cat-passenger-type" value="all" checked />
+                  <span class="door-option__box door-option__box--general">
+                    <span class="door-option__meta">
+                      <strong>Bisa Semua</strong>
+                      <small>Bus normal / umum</small>
+                    </span>
+                  </span>
+                </label>
+                <label class="door-option">
+                  <input type="radio" name="cat-passenger-type" value="women" />
+                  <span class="door-option__box door-option__box--women">
+                    <span class="door-option__meta">
+                      <strong>Khusus Wanita</strong>
+                      <small>TJ Pink / khusus perempuan</small>
                     </span>
                   </span>
                 </label>
